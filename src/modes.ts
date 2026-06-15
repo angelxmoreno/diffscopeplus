@@ -21,4 +21,4 @@ export const MODES: Record<Mode, () => string[][]> = {
     ],
 };
 
-export const isMode = (value: string): value is Mode => value in MODES;
+export const isMode = (value: string): value is Mode => Object.hasOwn(MODES, value);

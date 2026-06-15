@@ -13,22 +13,22 @@ const DiffscopeConfigSchema = z
 export type DiffscopeConfig = z.infer<typeof DiffscopeConfigSchema>;
 
 const CONFIG_FILENAME = '.diffscope.yml';
-const MAX_WALK_DEPTH = 10;
 
 /**
  * Walks up from `startDir` looking for `.diffscope.yml`, matching diffscope's own lookup behavior.
- * Stops at the first match or after MAX_WALK_DEPTH levels to avoid runaway traversal at the FS root.
+ * Stops at the first match or when the filesystem root is reached (parent === current).
  */
 export const findDiffscopeConfigPath = (startDir: string): string | null => {
     let current = resolve(startDir);
-    for (let i = 0; i < MAX_WALK_DEPTH; i++) {
+    // The loop is bounded by the parent === current FS-root check below,
+    // so it cannot run away indefinitely.
+    while (true) {
         const candidate = join(current, CONFIG_FILENAME);
         if (existsSync(candidate)) return candidate;
         const parent = dirname(current);
         if (parent === current) return null;
         current = parent;
     }
-    return null;
 };
 
 /**

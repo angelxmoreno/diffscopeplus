@@ -1,8 +1,10 @@
 # diffscopeplus default config
 #
-# This file ships as a template. Every field is commented out so that the
-# binary fails fast on first run with a clear "missing model" error. Uncomment
-# the fields you need and edit the values for your setup.
+# This file ships with most fields commented out so the binary fails fast on
+# first run with a clear "missing model" error. The fields below marked
+# "pre-filled" are active by default — they are the developer's working
+# setup and serve as a working example. Uncomment or edit any field to fit
+# your own environment.
 #
 # Field reference:
 #   model              — REQUIRED. The primary review model. Format: <adapter>:<model>.

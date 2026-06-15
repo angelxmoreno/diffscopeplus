@@ -15,6 +15,10 @@ const proc = Bun.spawn(['bun', 'build', '--compile', '--target=bun', '--outfile'
 });
 
 await proc.exited;
+if (proc.exitCode !== 0) {
+    console.error(`build failed: bun build exited with code ${proc.exitCode}`);
+    process.exit(proc.exitCode);
+}
 if (!existsSync(OUT)) {
     console.error(`build failed: ${OUT} was not produced`);
     process.exit(1);

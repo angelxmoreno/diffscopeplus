@@ -43,6 +43,18 @@ describe('findDiffscopeConfigPath', () => {
         const childPath = writeConfig(childDir, 'model: child\n');
         expect(findDiffscopeConfigPath(childDir)).toBe(childPath);
     });
+
+    it('finds the config when the start dir is nested more than 10 levels deep', () => {
+        // Regression test: the previous MAX_WALK_DEPTH = 10 guard would
+        // incorrectly return null for starts deeper than 10 levels.
+        const path = writeConfig(tempDir, 'model: ollama:qwen3.5:latest\n');
+        // Build a 15-level deep child path: tempDir / a / a / a / a / a / a / a / a / a / a / a / a / a / a
+        let deep = tempDir;
+        for (let i = 0; i < 15; i++) deep = join(deep, 'a');
+        // Create the deepest dir so existsSync on the candidate path resolves correctly.
+        mkdirSync(deep, { recursive: true });
+        expect(findDiffscopeConfigPath(deep)).toBe(path);
+    });
 });
 
 describe('parseDiffscopeConfig', () => {

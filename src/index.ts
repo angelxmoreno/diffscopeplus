@@ -69,10 +69,11 @@ const main = async (): Promise<void> => {
             stderr: 'inherit',
         });
         if (!isLast) {
-            // Setup command — wait for it to finish, discard its exit code (it
-            // either succeeds and we continue, or fails and we let the next
-            // command's error propagate naturally).
-            await proc.exited;
+            // Setup command — wait for it to finish, then propagate failures.
+            const setupExit = await proc.exited;
+            if (setupExit !== 0) {
+                throw new Error(`git setup command failed with exit code ${setupExit}: ${cmd.join(' ')}`);
+            }
         } else {
             diffProc = proc;
         }
@@ -90,7 +91,11 @@ const main = async (): Promise<void> => {
     });
 
     const exitCode = await reviewProc.exited;
-    await diffProc.exited; // ensure both drained
+    const diffExit = await diffProc.exited; // ensure both drained
+    if (diffExit !== 0) {
+        console.error(`git diff failed with exit code ${diffExit}`);
+        process.exit(diffExit);
+    }
     process.exit(exitCode);
 };
 
