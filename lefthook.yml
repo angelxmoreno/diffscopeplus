@@ -9,6 +9,7 @@ pre-commit:
             run: bun test
 
 commit-msg:
+    parallel: true
     commands:
         commitlint:
-            run: bunx commitlint --edit
+            run: bunx commitlint --edit $1
