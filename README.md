@@ -118,4 +118,4 @@ bun run lint:fix        # biome autofix
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [LICENSE](./LICENSE).
