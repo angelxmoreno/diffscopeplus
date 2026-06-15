@@ -1,0 +1,14 @@
+pre-commit:
+    parallel: true
+    commands:
+        lint:
+            run: bun run lint
+        types:
+            run: bun run check:types
+        test:
+            run: bun test
+
+commit-msg:
+    commands:
+        commitlint:
+            run: bunx commitlint --edit
