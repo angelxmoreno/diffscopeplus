@@ -41,7 +41,12 @@ const main = async (): Promise<void> => {
     // Default to 'working' when the first arg is a flag, missing, or not a recognized mode.
     const candidate = cleanedArgs[0];
     const modeArg: Mode = !looksLikeFlag(candidate) && isMode(candidate ?? '') ? (candidate as Mode) : 'working';
-    const passthrough = looksLikeFlag(cleanedArgs[0]) ? cleanedArgs : cleanedArgs.slice(1);
+    // Passthrough is everything after the mode. If the first passthrough arg
+    // is the standard `--` separator, strip it — the user wrote it to mark
+    // the boundary between wrapper args and diffscope args, and we should
+    // not forward it.
+    const afterMode = looksLikeFlag(cleanedArgs[0]) ? cleanedArgs : cleanedArgs.slice(1);
+    const passthrough = afterMode[0] === '--' ? afterMode.slice(1) : afterMode;
     if (!isMode(modeArg)) {
         console.error(`Unknown mode: ${modeArg}. Valid: ${Object.keys(MODES).join(', ')}`);
         process.exit(2);
@@ -51,11 +56,31 @@ const main = async (): Promise<void> => {
     console.error(`[diffscopeplus] using model ${config.model} via ${config.baseUrl}`);
     console.error(`[diffscopeplus] mode: ${modeArg}`);
 
-    const diffCmd = MODES[modeArg]();
-    const diffProc = Bun.spawn(diffCmd, {
-        stdout: 'pipe',
-        stderr: 'inherit',
-    });
+    const diffCmds = MODES[modeArg]();
+    // Run all git commands sequentially. The stdout of the LAST command is piped
+    // to diffscope; earlier commands can be setup steps (e.g. `git add -N`)
+    // whose output we discard.
+    let diffProc: Bun.Subprocess | null = null;
+    for (let i = 0; i < diffCmds.length; i++) {
+        const isLast = i === diffCmds.length - 1;
+        const cmd = diffCmds[i] as string[];
+        const proc = Bun.spawn(cmd, {
+            stdout: isLast ? 'pipe' : 'ignore',
+            stderr: 'inherit',
+        });
+        if (!isLast) {
+            // Setup command — wait for it to finish, discard its exit code (it
+            // either succeeds and we continue, or fails and we let the next
+            // command's error propagate naturally).
+            await proc.exited;
+        } else {
+            diffProc = proc;
+        }
+    }
+    if (!diffProc) {
+        // Unreachable: every mode has at least one command. Guarded for type narrowing.
+        throw new Error(`Mode ${modeArg} produced no diff command`);
+    }
 
     const reviewArgs = ['review', '--model', config.model, '--base-url', config.baseUrl, ...passthrough];
     const reviewProc = Bun.spawn(['diffscope', ...reviewArgs], {

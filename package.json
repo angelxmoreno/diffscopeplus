@@ -20,7 +20,9 @@
         "check:dead-code": "bun run fallow dead-code",
         "check:dupes": "bun run fallow dupes",
         "check:health": "bun run fallow health",
-        "check:audit": "bun run fallow audit"
+        "check:audit": "bun run fallow audit",
+        "review": "bun run build && ./dist/diffscopeplus -- --output-format markdown",
+        "review:current": "bun run build && ./dist/diffscopeplus current -- --output-format markdown"
     },
     "dependencies": {
         "zod": "^4.4.3"

@@ -32,10 +32,10 @@ model: ollama:minimax-m3:cloud
 base_url: http://localhost:11434
 # base_url: http://192.168.1.5:11434
 
-#model_weak: ollama:qwen3.5:latest
-model_fast: ollama:gemma4:31b-cloud
-#model_reasoning: ollama:qwen3.5:latest
-model_embedding: ollama:embeddinggemma:latest
+model_weak: ollama:minimax-m3:cloud
+#model_fast: ollama:gemma4:31b-cloud
+model_reasoning: ollama:minimax-m3:cloud
+#model_embedding: ollama:embeddinggemma:latest
 
 # context_window: 8192
 # temperature: 0.1
